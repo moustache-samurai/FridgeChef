@@ -35,7 +35,15 @@
     .modal-backdrop.open { display: flex; }
   </style>
 </head>
-<body class="bg-sage-50 text-gray-900 min-h-screen flex flex-col">
+<body 
+   <script>
+     window.addEventListener('error', function (e) {
+       alert('Page error on line ' + e.lineno + ':\n' + e.message);
+     });
+   </script>
+
+  
+  class="bg-sage-50 text-gray-900 min-h-screen flex flex-col">
 
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
