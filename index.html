@@ -1502,6 +1502,88 @@
     renderPlanner();
     renderHistory();
     renderShopping();
+
+  // Clean, error-safe Save Recipe handler
+const wtcFormEl = document.getElementById('wtc-form');
+if (wtcFormEl) {
+  wtcFormEl.addEventListener('submit', function (e) {
+    e.preventDefault();
+    try {
+      const idEl = document.getElementById('wtc-id');
+      const titleEl = document.getElementById('wtc-title');
+      const urlEl = document.getElementById('wtc-url');
+      const dayEl = document.getElementById('wtc-day');
+      const slotEl = document.getElementById('wtc-slot');
+      const notesEl = document.getElementById('wtc-notes');
+      const ingEl = document.getElementById('wtc-ingredients');
+      const favEl = document.getElementById('wtc-fav');
+
+      const title = (titleEl?.value || '').trim();
+      if (!title) {
+        alert('Please enter a recipe title before saving.');
+        return;
+      }
+
+      // Parse ingredients (one per line)
+      const rawIng = (ingEl?.value || '')
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      const recipeData = {
+        id: (idEl?.value || '').trim() || ('wtc_' + Date.now()),
+        title: title,
+        url: (urlEl?.value || '').trim(),
+        day: (dayEl?.value || '').trim(),
+        slot: (slotEl?.value || '').trim(),
+        notes: (notesEl?.value || '').trim(),
+        ingredientsText: rawIng.join('\n'),
+        isFavourite: Boolean(favEl?.checked),
+        photoData: (typeof currentWtcPhotoData !== 'undefined' ? currentWtcPhotoData : '') || ''
+      };
+
+      // Ensure state array exists
+      if (typeof state === 'undefined') {
+        alert('App state is not loaded. Refresh the page and try again.');
+        return;
+      }
+      if (!Array.isArray(state.wantToCook)) state.wantToCook = [];
+
+      const existingIdx = state.wantToCook.findIndex(r => r.id === recipeData.id);
+      if (existingIdx >= 0) {
+        // Keep existing photo if user didn't upload a new one
+        if (!recipeData.photoData && state.wantToCook[existingIdx].photoData) {
+          recipeData.photoData = state.wantToCook[existingIdx].photoData;
+        }
+        state.wantToCook[existingIdx] = recipeData;
+      } else {
+        state.wantToCook.unshift(recipeData);
+      }
+
+      // Save to browser storage with Quota check
+      try {
+        if (typeof saveState === 'function') {
+          saveState();
+        } else {
+          localStorage.setItem('fridgechef_state_v2', JSON.stringify(state));
+        }
+      } catch (storageErr) {
+        alert('Storage is full! Try removing a large recipe photo and saving again.\n\nError: ' + storageErr.message);
+        return;
+      }
+
+      // Refresh the list and close the modal
+      if (typeof renderWantToCook === 'function') renderWantToCook();
+      const modal = document.getElementById('wtc-modal');
+      if (modal) modal.classList.add('hidden');
+      wtcFormEl.reset();
+      if (typeof currentWtcPhotoData !== 'undefined') currentWtcPhotoData = '';
+    } catch (err) {
+      alert('Save Recipe error: ' + err.message);
+    }
+  });
+}
+  
   </script>
 </body>
 </html>
