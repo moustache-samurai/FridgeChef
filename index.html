@@ -1508,6 +1508,14 @@ const wtcFormEl = document.getElementById('wtc-form');
 if (wtcFormEl) {
   wtcFormEl.addEventListener('submit', function (e) {
     e.preventDefault();
+
+    const wtcFormEl = document.getElementById('wtc-form');
+if (wtcFormEl) {
+  wtcFormEl.addEventListener('submit', function (e) {
+    e.preventDefault();
+    alert('Button clicked!');   // <--- Paste it right here
+    try {
+      
     try {
       const idEl = document.getElementById('wtc-id');
       const titleEl = document.getElementById('wtc-title');
